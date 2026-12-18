@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You've got scratch-off tickets!</title>
+<meta name="description" content="Someone made you scratch-off tickets. Tap to scratch them off.">
+<meta property="og:title" content="You've got scratch-off tickets! 🎁">
+<meta property="og:description" content="Tap to scratch them off and see what you won.">
+<meta property="og:image" content="/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c3326">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/css/themes.css">
+<style>
+.intro{width:min(100%,480px);display:grid;gap:14px;justify-items:center;text-align:center;padding:6px 0 10px}
+.i-lead{margin:0;font-weight:800;font-size:18px;color:var(--soft)}
+.i-num{margin:-6px 0 0;font-family:Bungee,sans-serif;font-size:clamp(28px,8vw,40px);line-height:1.05;color:var(--gold)}
+[data-skin=cheetah] .i-num{color:#fff;text-shadow:0 3px 0 #d81b72}
+[data-skin=vintage] .i-num{font-family:Limelight,serif;color:#e8c27a}
+.i-note{margin:0;width:100%;background:#fff;color:var(--ink);border-radius:16px;padding:18px 18px 14px;font-size:18px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;text-align:left;box-shadow:0 18px 36px -16px rgba(0,0,0,.6)}
+[data-skin=vintage] .i-note{background:#efe7d4;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:21px}
+.i-note cite{display:block;margin-top:8px;font-style:normal;font-weight:800;font-size:15px;color:var(--mute);text-align:right}
+.i-sub{margin:0;color:var(--soft);font-weight:700;font-size:15px}
+.thanks{width:100%;display:grid;gap:10px;text-align:left}
+.thanks label{font-weight:800;font-size:16px;color:var(--fg)}
+.thanks textarea{width:100%;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:17px;color:var(--ink);background:#fff;resize:vertical;min-height:96px}
+.thanks .go{justify-self:center}
+.end .sent,.sent{margin:0;padding:12px 14px;border-radius:12px;background:#dcf3e5;color:#11543a;font-weight:800;text-align:center}
+.pv{justify-self:center;max-width:100%;margin-top:6px;background:rgba(20,20,20,.82);color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;text-align:center}
+.pv a{color:#f3c552}
+.msg{max-width:440px;margin:18vh auto 0;padding:0 22px;text-align:center}
+.msg h1{font-family:Bungee,sans-serif;font-weight:400;font-size:30px;line-height:1.1;color:var(--gold);margin:0 0 10px}
+.msg p{color:var(--soft);font-size:18px}
+.loading{display:grid;place-items:center;min-height:80vh;font-family:Bungee,sans-serif;font-size:22px;color:var(--gold)}
+</style>
+</head>
+<body data-skin="pine">
+<main id="app"><div class="loading">Unwrapping…</div></main>
+<script src="/js/sg.js"></script>
+<script>
+(()=>{
+const {$,esc,THEMES}=SG;
+const app=$('#app');
+const RID=decodeURIComponent(location.pathname.split('/').filter(Boolean)[1]||'');
+const Q=new URLSearchParams(location.search);
+const MODE=RID==='demo'?'demo':RID==='preview'?'draft':Q.has('preview')?'preview':'live';
+const LK='sg-p-'+RID, TK='sg-t-'+RID;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let D=null,rev={},view='intro',cur=-1,sentThanks=MODE==='live'?LS.get(TK,null):null;
+
+/* ---------- data ---------- */
+function demo(theme){
+  return {from:'Santa',name:'You',theme:THEMES[theme]?theme:'santa',note:"This is an example. Make your own and text one to everyone on your list!",
+    tickets:[
+      {id:'d1',title:'Breakfast in bed',note:'Pancakes, coffee, the works. You pick the morning.',type:'coupon'},
+      {id:'d2',title:'A cozy new hoodie',note:"It's wrapped and waiting under the tree.",type:'gift'},
+      {id:'d3',title:'Movie night, your pick',note:'Popcorn and blankets included.',type:'coupon'},
+      {id:'d4',title:'A weekend getaway',note:'Pack a bag. More details soon.',type:'grand'}]};
+}
+async function post(action,body){
+  if(MODE!=='live')return;
+  for(let i=0;i<2;i++){try{const r=await fetch(`/api/card/${encodeURIComponent(RID)}/${action}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(r.ok)return await r.json();if(r.status<500)return null}catch(e){}await SG.wait(2500)}
+  return null;
+}
+const done=()=>D.tickets.filter(t=>rev[t.id]).length;
+const nextIdx=()=>D.tickets.findIndex(t=>!rev[t.id]);
+const th=()=>D.theme;
+const marks=()=>D.tickets.map((t,i)=>rev[t.id]?'on':i===cur&&view==='play'?'now':SG.isGold(t)?'bon':'');
+const heroHTML=()=>SG.hero(th(),D.name,D.from,{done:done(),total:D.tickets.length,marks:marks()});
+const fur=()=>th()==='santa'?'<div class="fur"></div>':'';
+function sndBtn(){return `<button class="ghost icon" data-snd aria-label="${SG.muted?'Turn sound on':'Turn sound off'}">${SG.muted?SG.SOUND_OFF:SG.SOUND_ON}</button>`}
+function banner(){
+  if(MODE==='demo')return `<div class="pv">Example tickets · <a href="/">Make your own</a></div>`;
+  if(MODE!=='live')return `<div class="pv">Preview: this is what ${esc(D.name)} will see. Nothing here is saved.</div>`;
+  return '';
+}
+
+/* ---------- views ---------- */
+function renderIntro(){
+  const n=D.tickets.length,k=done();
+  app.innerHTML=`<div class="screen v-intro">${fur()}<div class="side"><nav class="top"><span class="sp"></span>${sndBtn()}</nav>${heroHTML()}</div>
+    <div class="stage"><div class="intro">
+      <p class="i-lead">${esc(D.from)} made you</p>
+      <p class="i-num">${n} scratch-off ticket${n===1?'':'s'}</p>
+      ${D.note?`<blockquote class="i-note">${esc(D.note)}<cite>${esc(D.from)}</cite></blockquote>`:''}
+      <button class="go" data-start>${k?'Keep scratching':'Start scratching'}</button>
+      ${k?`<p class="i-sub">${k} of ${n} scratched so far</p>`:''}
+    </div>${banner()}</div></div>`;
+}
+function renderPlay(){
+  const t=D.tickets[cur]; if(!t){view='end';return renderEnd()}
+  const r=!!rev[t.id],k=done();
+  const hint=r?(SG.isGold(t)?'The grand prize!':THEMES[th()].win):SG.isGold(t)?'Saved the best for last…':`Scratch the foil, ${D.name}.`;
+  app.innerHTML=`<div class="screen v-play">${fur()}<div class="side"><nav class="top"><button class="ghost" data-wallet ${k?'':'disabled'}>Prizes · ${k}</button>${sndBtn()}</nav>${heroHTML()}</div>
+    <div class="stage"><p class="hint${r?' wow':''}">${esc(hint)}</p>${SG.ticketHTML(th(),t,cur,D.tickets.length,D.name,D.from,r)}<div class="status" id="status">${r?statusHTML():''}</div>${banner()}</div></div>`;
+  const cv=$('.foil'); if(cv) SG.setupFoil(cv,{gold:SG.isGold(t),skin:th()},()=>reveal(t));
+}
+function statusHTML(){
+  const n=nextIdx();
+  return `<button class="go" data-next>${n<0?'Finish':'Next ticket →'}</button>`;
+}
+function renderWallet(){
+  const rows=D.tickets.filter(t=>rev[t.id]);
+  app.innerHTML=`<div class="screen v-wallet">${fur()}<div class="side"><nav class="top"><button class="ghost" data-back>← Back</button>${sndBtn()}</nav>${heroHTML()}</div>
+    <div class="stage"><p class="hint">Everything you've won so far.</p><div class="wallet">${rows.map(t=>`<div class="wrow"><div class="ic${SG.isGold(t)?' g':''}">${t.photo?`<img src="${esc(t.photo)}" alt="">`:SG.ICONS[SG.iconFor(t)]}</div><div><h4>${esc(t.title)}</h4><small>${esc(SG.TYPES[t.type]||'Gift')}${t.note?' · '+esc(t.note):''}</small></div></div>`).join('')}</div>
+    <button class="go" data-back>${nextIdx()<0?'Back':'Back to the tickets'}</button>${banner()}</div></div>`;
+}
+function renderEnd(){
+  SG.stopLoop();
+  const n=D.tickets.length;
+  const form=MODE==='live'?(sentThanks?`<p class="sent">Your note is on its way to ${esc(D.from)} ❤</p>`:`<form class="thanks" data-thanks><label for="tx">Send ${esc(D.from)} a note</label><textarea id="tx" maxlength="600" placeholder="Thank you! I love it…"></textarea><button class="go" type="submit">Send</button></form>`)
+    :`<p class="i-sub">${MODE==='demo'?'In the real thing, they can send you a thank-you note here.':'Here they can send you a thank-you note.'}</p>`;
+  app.innerHTML=`<div class="screen v-end">${fur()}<div class="side"><nav class="top"><button class="ghost" data-wallet>Prizes · ${done()}</button>${sndBtn()}</nav>${heroHTML()}</div>
+    <div class="stage"><div class="end"><h3>That's all ${n} ticket${n===1?'':'s'}!</h3><p>Merry Christmas, ${esc(D.name)}. Love, ${esc(D.from)}.</p>${form}</div>${banner()}</div></div>`;
+}
+function render(){
+  ({intro:renderIntro,play:renderPlay,wallet:renderWallet,end:renderEnd})[view]();
+  scrollTo(0,0);
+  requestAnimationFrame(SG.fitName);
+  if(document.fonts)document.fonts.ready.then(()=>{SG.fitName();if(view==='play')setTimeout(()=>bringIntoView($('.ticket')),80)});
+}
+/* if something important sits below the fold, scroll just enough to show it */
+function bringIntoView(el){if(!el)return;const r=el.getBoundingClientRect(),over=r.bottom-innerHeight+14;if(over>0)scrollBy({top:Math.min(over,Math.max(0,r.top-8)),behavior:'smooth'})}
+function msg(h,p){SG.setSkin('pine');app.innerHTML=`<div class="msg"><h1>${h}</h1><p>${p}</p></div>`}
+
+/* ---------- reveal ---------- */
+function reveal(t){
+  if(rev[t.id])return;
+  rev[t.id]=Date.now();
+  if(MODE==='live'){LS.set(LK,{rev});post('scratch',{id:t.id})}
+  const g=SG.isGold(t);SG.burst(g?340:170,g);if(g)setTimeout(()=>SG.burst(260,true),650);
+  const s=th();
+  if(s==='santa')SG.sfx(THEMES.santa.sfx);
+  else if(s==='reindeer'){SG.leap();if(SG.muted===false&&!THEMES.reindeer.loop)SG.jingle()}
+  else if(s==='vintage')SG.bravo();
+  else if(s==='pine')SG.jingle();
+  const h=$('.hint');if(h){h.className='hint wow';h.textContent=g?'The grand prize!':THEMES[s].win}
+  const hr=$('.hero');if(hr){hr.outerHTML=heroHTML();SG.fitName()}
+  const w=$('[data-wallet]');if(w){w.disabled=false;w.textContent=`Prizes · ${done()}`}
+  const el=$('#status');if(el)el.innerHTML=statusHTML();
+  setTimeout(()=>bringIntoView($('[data-next]')),350);
+}
+
+/* ---------- taps ---------- */
+function startSound(){SG.unlock();const L=THEMES[th()];if(L.loop)SG.startLoop(L.loop,L.vol)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if('start' in d){startSound();cur=nextIdx();view=cur<0?'end':'play';render()}
+  else if('next' in d){SG.unlock();cur=nextIdx();view=cur<0?'end':'play';render()}
+  else if('wallet' in d){view='wallet';render()}
+  else if('back' in d){cur=nextIdx();view=cur<0?'end':'play';render()}
+  else if('snd' in d){SG.unlock();SG.setMuted(!SG.muted);if(!SG.muted&&view!=='end')startSound();b.outerHTML=sndBtn()}
+});
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest('[data-thanks]');if(!f)return;e.preventDefault();
+  const tx=f.querySelector('textarea'),btn=f.querySelector('button'),text=tx.value.trim();
+  if(!text){tx.focus();return}
+  btn.disabled=true;btn.textContent='Sending…';
+  const r=await post('thanks',{text});
+  if(r&&r.ok){sentThanks={text,at:Date.now()};LS.set(TK,sentThanks);f.outerHTML=`<p class="sent">Sent! ${esc(D.from)} will see it ❤</p>`}
+  else{btn.disabled=false;btn.textContent='Try again'}
+});
+let fitT=0;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(SG.fitName,120)});
+
+/* ---------- start ---------- */
+(async()=>{
+  SG.initFx();
+  try{
+    if(MODE==='demo')D=demo(Q.get('theme'));
+    else if(MODE==='draft'){D=LS.get('sg-preview',null);if(!D)return msg('Nothing to preview','Go back and tap Preview again.')}
+    else{
+      const r=await fetch(`/api/card/${encodeURIComponent(RID)}${MODE==='preview'?'?preview=1':''}`,{cache:'no-store'});
+      if(r.status===404)return msg("This link doesn't work",'It may have been deleted. Ask whoever sent it for a new one.');
+      if(!r.ok)throw new Error('http '+r.status);
+      D=await r.json();
+    }
+  }catch(e){return msg('Something went wrong','Check your internet connection and open the link again.')}
+  if(!THEMES[D.theme])D.theme='pine';
+  D.tickets=(D.tickets||[]).filter(t=>t&&t.title);
+  if(!D.tickets.length)return msg('No tickets yet','Check back soon!');
+  if(MODE==='live'){
+    const local=(LS.get(LK,{})||{}).rev||{},server=D.scratched||{};
+    rev={...server};for(const k in local)if(D.tickets.some(t=>t.id===k))rev[k]=rev[k]||local[k];
+    const missing=Object.keys(rev).filter(k=>!server[k]);
+    if(missing.length)post('scratch',{ids:missing});
+    LS.set(LK,{rev});
+  }
+  document.title=`${D.name}'s scratch-off tickets from ${D.from}`;
+  SG.setSkin(D.theme);
+  const L=THEMES[D.theme];SG.load(L.loop);SG.load(L.sfx);
+  view=nextIdx()<0?'end':'intro';
+  render();
+})();
+})();
+</script>
+</body>
+</html>

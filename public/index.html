@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScratchGift: make scratch-off tickets for the people you love</title>
+<meta name="description" content="Make scratch-off tickets for everyone on your list. Text each person their own link and they scratch it off on their phone.">
+<meta property="og:title" content="ScratchGift: scratch-off tickets for the people you love">
+<meta property="og:description" content="Make a set for each person. Text them their link. They scratch it off on their phone.">
+<meta property="og:image" content="/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c3326">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ScratchGift">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/css/themes.css">
+<style>
+.wrap{max-width:640px;margin:0 auto;padding:6px 16px 150px;display:grid;gap:12px}
+.eyebrow{color:var(--gold);font-weight:800;font-size:15px;margin:0}
+.h1{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(28px,8vw,40px);line-height:1.05;margin:4px 0 2px;color:#fff;text-shadow:0 3px 0 var(--red2)}
+.h2{font-size:21px;font-weight:900;margin:14px 0 0}
+.sub{color:#cfe2d7;font-size:17px;margin:0}
+/* home */
+.home{max-width:640px;margin:0 auto;padding:clamp(24px,6vh,60px) 18px 60px;text-align:center;display:grid;gap:18px}
+#title{font-family:Bungee,Figtree,sans-serif;font-weight:400;font-size:clamp(34px,10vw,76px);line-height:1;margin:4px 0 0;text-shadow:0 4px 0 var(--red2),0 14px 30px rgba(0,0,0,.35)}
+.home .sub{font-size:19px;max-width:34ch;margin:0 auto}
+.cta{display:grid;gap:12px;justify-items:center}
+.steps{display:grid;gap:10px;text-align:left;counter-reset:s}
+.step{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 14px}
+.step::before{counter-increment:s;content:counter(s);width:42px;height:42px;border-radius:50%;background:var(--gold);color:#2b1f00;display:grid;place-items:center;font-family:Bungee,sans-serif;font-size:20px}
+.step b{display:block;font-size:17px}.step span{color:#cfe2d7;font-size:15px}
+.foot{color:#9fc2b0;font-size:14px;margin:6px 0 0}
+.lft{text-align:left}
+/* panels + inputs */
+.panel{background:#fff;color:var(--ink);border-radius:18px;padding:16px;display:grid;gap:6px;box-shadow:0 18px 36px -18px rgba(0,0,0,.6);text-align:left}
+.lbl{display:block;font-weight:800;font-size:15px;color:#3b372f;margin-top:8px}
+.lbl:first-child{margin-top:0}
+.lbl span{font-weight:600;color:var(--mute)}
+.in{width:100%;border:1.5px solid #d9d2c4;border-radius:12px;padding:11px 12px;font:inherit;font-size:17px;color:var(--ink);background:#fbf9f5}
+.in:focus{outline:none;border-color:#1d6b4a;box-shadow:0 0 0 3px rgba(29,107,74,.2);background:#fff}
+textarea.in{resize:vertical;min-height:72px;line-height:1.4}
+.in.sm{font-size:16px;min-height:52px;padding:9px 12px}
+/* people cards */
+.pick{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:stretch;border:0;padding:0;background:#fff;color:var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 18px 36px -16px rgba(0,0,0,.7);text-align:left;min-height:92px;width:100%;text-decoration:none}
+.pick .stub{font-size:38px}.pick .stub.santa{font-size:44px}
+.pbody{padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.nm{font-weight:900;font-size:22px;line-height:1.1;overflow-wrap:anywhere}
+.meta{color:var(--mute);font-size:14px;font-weight:600}
+.bar{display:block;height:8px;background:#efe9de;border-radius:8px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:#1d6b4a;border-radius:8px}
+.chev{align-self:center;margin-right:14px;color:#1d6b4a;font-weight:900;font-size:15px}
+.person{padding:0;overflow:hidden;gap:0}
+.ph{display:grid;grid-template-columns:72px minmax(0,1fr) auto;min-height:72px;border-bottom:1px solid #eee6d8}
+.ph .stub{font-size:34px}.ph .pbody{padding:10px 14px}
+.pb{padding:14px 16px 16px;display:grid;gap:6px}
+.done-btn{align-self:center;margin-right:12px}
+/* theme swatches */
+.themes{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;margin:0 -2px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.sw{flex:none;width:112px;border:0;padding:0;background:none;color:var(--ink);text-align:center;scroll-snap-align:start;display:grid;gap:6px}
+.sw-card{position:relative;display:grid;grid-template-rows:auto 1fr;height:84px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 6px 14px -6px rgba(0,0,0,.5)}
+.sw-h{font-size:9px;font-family:Bungee,sans-serif;padding:5px 6px;color:#fff;background:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-b{display:grid;place-items:center;font-size:24px;line-height:1;color:#fff}
+.sw-n{font-size:13px;font-weight:800;line-height:1.15;color:inherit}
+.sw.on .sw-card{box-shadow:0 0 0 3px #f3c552,0 0 0 5px #1d6b4a,0 6px 14px -6px rgba(0,0,0,.5)}
+.sw.on .sw-card::after{content:"✓";position:absolute;top:4px;right:5px;width:20px;height:20px;border-radius:50%;background:#1d6b4a;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;font-family:Figtree,sans-serif}
+.t-santa{background:radial-gradient(110% 90% at 50% 10%,#e0322f,#a50f1d 60%,#650913)}
+.t-santa .sw-h{background:#151515;color:#f1c24d;font-family:'Mountains of Christmas',serif;font-weight:700;font-size:13px;padding:3px 6px;border-top:5px solid;border-image:repeating-linear-gradient(-45deg,#d42a2a 0 6px,#fff 6px 12px) 5}
+.t-santa .sw-b{font-family:'Mountains of Christmas',serif;font-weight:700;font-size:28px}
+.t-reindeer{background:var(--stars),linear-gradient(180deg,#0b1f33,#2a6a7e);background-size:150px 150px,auto}
+.t-reindeer .sw-h{background:#1f5b3f;color:#fff6e5;font-family:'Berkshire Swash',serif;font-size:13px;padding:3px 6px}
+.t-reindeer .sw-b{font-family:'Berkshire Swash',serif;color:#f3c552;font-size:26px}
+.t-cheetah{background:var(--cheetah),linear-gradient(160deg,#ff5fa6,#ffb6d6 55%,#ff86bd);background-size:90px 90px,auto}
+.t-cheetah .sw-h{background:#ff2e88;font-family:Shrikhand,cursive;font-size:12px;padding:3px 6px;text-shadow:0 1px 0 #9c1458}
+.t-cheetah .sw-b{font-family:Shrikhand,cursive;color:#fff;text-shadow:0 2px 0 #d81b72,0 4px 0 #7a1240}
+.t-vintage{background:radial-gradient(80% 90% at 50% 30%,#2e2e33,#141416);box-shadow:inset 0 0 0 2px #bfb9ad}
+.t-vintage .sw-h{background:#121214;color:#e8c27a;font-family:Limelight,serif;font-size:12px;padding:3px 6px}
+.t-vintage .sw-b{font-family:Limelight,serif;color:#f2efe8;font-size:22px;text-shadow:0 0 14px rgba(232,194,122,.5)}
+.t-pine{background:radial-gradient(120% 90% at 50% 0%,#17573d,#0c3326 60%,#082419)}
+.t-pine .sw-b{font-family:Bungee,sans-serif;font-size:20px;color:#fff;text-shadow:0 2px 0 #8f0c22}
+.home .themes{justify-content:flex-start;margin:0 -18px;padding:4px 18px 10px}
+.home .sw{color:#fff}
+@media (min-width:640px){.home .themes{justify-content:center}}
+/* tickets editor */
+.tl-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.tl-h .lbl{margin:0}
+.tks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tk{border:1.5px solid #e6dfd1;border-radius:14px;padding:10px;display:grid;gap:8px;background:#fdfbf7}
+.tk.gold{border-color:#d4a017;background:#fffaeb}
+.tk-top{display:flex;gap:8px;align-items:center}
+.tk-n{flex:none;width:28px;height:28px;border-radius:50%;background:#1d6b4a;color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
+.tk.gold .tk-n{background:linear-gradient(135deg,#f7e08a,#c99a2e);color:#4a2c00}
+.types{display:flex;flex-wrap:wrap;gap:6px}
+.ty{border:1.5px solid #d9d2c4;background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:800;color:#4b463e;min-height:34px}
+.ty.on{background:#1d6b4a;border-color:#1d6b4a;color:#fff}
+.ty.on[data-type=grand]{background:linear-gradient(90deg,#c08f1e,#f7dc7a 50%,#c08f1e);border-color:#c08f1e;color:#4a2c00}
+.tk-bot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tk-act{display:flex;gap:6px}
+.thumb{position:relative;width:64px;height:64px;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover;border-radius:10px;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+.thumb button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#1c1a17;color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center;padding:0}
+label.mini{cursor:pointer}
+.ico{width:40px;height:40px;border-radius:50%;border:1px solid #e0d9cb;background:#fff;color:#4b463e;display:inline-grid;place-items:center;padding:0}
+.ico svg{width:18px;height:18px}
+.ico[disabled]{opacity:.3;cursor:default}
+.ico.red{color:#a1122a}
+.add{width:100%;border:2px dashed rgba(255,255,255,.45);background:rgba(255,255,255,.04);color:#fff;border-radius:16px;padding:14px;font-weight:900;font-size:17px;min-height:54px}
+.add.sm{border-color:#cfc6b5;color:#1d6b4a;background:#fff;font-size:16px;padding:10px;min-height:48px}
+.pastebox{display:grid;gap:8px;padding:10px;border-radius:14px;background:#f2efe7}
+.pastebox p{margin:0;font-size:14px;color:var(--mute)}
+.prow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #eee6d8}
+.mini.red{color:#a1122a;border-color:#f0c9cf;background:#fff5f6}
+.mini.grn{background:#1d6b4a;border-color:#1d6b4a;color:#fff}
+.mini[data-armed]{background:#a1122a;border-color:#a1122a;color:#fff}
+/* dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:22px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,36,25,0),rgba(8,36,25,.94) 32%);display:grid;justify-items:center;gap:8px;pointer-events:none}
+.dock>*{pointer-events:auto}
+.wide{width:min(100%,560px)}
+.err{margin:0;width:min(100%,560px);background:#ffe0e0;color:#8a1020;border-radius:12px;padding:9px 14px;font-weight:800;font-size:15px;text-align:center}
+.err:empty{display:none}
+.saved{font-size:13px;color:#9fc2b0;font-weight:700}
+/* dashboard */
+.dp{display:grid;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:8px}
+.dp .pick{grid-template-columns:72px minmax(0,1fr)}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px 2px}
+.dacts .go{flex:1 1 150px;min-height:48px;font-size:17px;padding:10px 18px}
+.dacts .ghost{flex:1 1 100px;justify-content:center}
+.ty-note{margin:0;background:#fff8e6;color:#4a3a10;border-radius:14px;padding:10px 14px;font-size:16px;white-space:pre-line;overflow-wrap:anywhere}
+.ty-note b{display:block;font-size:13px;color:#8a6d1c;margin-bottom:2px}
+.keep{background:#fff8e6}
+.keep p{margin:0;font-size:15px;color:#4b463e}
+.danger{border:0;border-radius:14px;background:transparent;color:#ffb3b3;font-weight:800;font-size:15px;min-height:48px;padding:10px 16px;justify-self:center;text-decoration:underline}
+.danger[data-armed]{background:#a1122a;color:#fff;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 32px);background:#1c1a17;color:#fff;padding:11px 18px;border-radius:999px;font-weight:800;font-size:15px;z-index:80;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.4);animation:tin .2s both}
+@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}}
+.center{display:grid;place-items:center;min-height:70vh;text-align:center;padding:20px}
+.center h1{font-family:Bungee,sans-serif;font-weight:400;color:var(--gold);font-size:26px;margin:0 0 8px}
+</style>
+</head>
+<body data-skin="pine">
+<main id="app"></main>
+<script src="/js/sg.js"></script>
+<script>
+(()=>{
+const {$,esc,THEMES,THEME_IDS,TYPES}=SG;
+const app=$('#app');
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const uid=(n=8)=>{const A='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(const b of crypto.getRandomValues(new Uint8Array(n)))s+=A[b%A.length];return s};
+const IC={up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'};
+const SAMPLE={santa:'Ho ho ho',reindeer:'Jingle',cheetah:'Yesss!',vintage:'Bravo',pine:'Merry!'};
+
+let view='home',draft=null,editing=null,openP=0,pasteFor=-1,dash=null,justMade=false,busy=false;
+
+/* ---------- helpers ---------- */
+const newTicket=()=>({id:uid(),title:'',note:'',type:'gift',photo:null});
+const newPerson=i=>({name:'',theme:THEME_IDS[i%THEME_IDS.length],note:'',tickets:[newTicket()]});
+const photoSrc=p=>!p?'':typeof p==='string'?`/api/photo/${p}`:p.local;
+const cardURL=rid=>`${location.origin}/s/${rid}`;
+const mine=()=>LS.get('sg-mine',[]);
+function remember(id,key,g){const list=mine().filter(x=>x.id!==id);list.unshift({id,key,from:g.from,names:g.people.map(p=>p.name),at:Date.now()});LS.set('sg-mine',list.slice(0,30))}
+function forget(id){LS.set('sg-mine',mine().filter(x=>x.id!==id))}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.append(el);setTimeout(()=>el.remove(),2600)}
+async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
+function arm(b,label){if(b.dataset.armed)return true;const o=b.innerHTML;b.dataset.armed='1';b.textContent=label;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.innerHTML=o}},3500);return false}
+async function api(method,url,body,key){
+  const h={};if(body!=null)h['content-type']='application/json';if(key)h['x-edit-key']=key;
+  let r;try{r=await fetch(url,{method,headers:h,body:body!=null?JSON.stringify(body):undefined,cache:'no-store'})}catch(e){throw new Error("Couldn't reach the internet. Check your connection and try again.")}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error((j&&j.message)||`Something went wrong (${r.status}). Try again.`);
+  return j;
+}
+async function shrink(file){
+  const max=1280;let src,url=null;
+  try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch(e){url=URL.createObjectURL(file);src=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('bad image'));i.src=url})}
+  const w=src.width,h=src.height,s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);
+  if(url)URL.revokeObjectURL(url);
+  return c.toDataURL('image/jpeg',.82);
+}
+const saveDraft=(()=>{let t=0;return()=>{if(editing)return;clearTimeout(t);t=setTimeout(()=>{if(!LS.set('sg-draft',draft)){const lite=JSON.parse(JSON.stringify(draft));lite.people.forEach(p=>p.tickets.forEach(t=>{if(t.photo&&t.photo.local)t.photo=null}));LS.set('sg-draft',lite)}const s=$('#saved');if(s)s.textContent='Saved on this phone'},400)}})();
+const hasDraft=()=>{const d=LS.get('sg-draft',null);return d&&(d.from||d.people.some(p=>p.name||p.tickets.some(t=>t.title)))};
+
+/* ---------- home ---------- */
+function swatch(id,sel,attr){const T=THEMES[id];return `<button class="sw${sel?' on':''}" ${attr} role="radio" aria-checked="${sel?'true':'false'}" aria-label="${esc(T.name)}"><span class="sw-card t-${id}"><span class="sw-h">${esc(T.head)}</span><span class="sw-b">${SAMPLE[id]}</span></span><span class="sw-n">${esc(T.name)}</span></button>`}
+function renderHome(){
+  SG.setSkin('pine');
+  const list=mine(),dr=hasDraft();
+  app.innerHTML=`<div class="screen"><section class="home">
+    <p class="eyebrow">Scratch-off tickets for the people you love</p>
+    <h1 id="title">ScratchGift</h1>
+    <p class="sub">Make scratch-off tickets for everyone on your list. Text each person their own link, and they scratch them off right on their phone.</p>
+    <div class="cta"><a class="go" href="#new">${dr?'Keep going on your tickets':'Make your tickets'}</a>${dr?'<button class="ghost" data-fresh>Start a new set</button>':''}<a class="ghost" href="/s/demo?theme=santa">See an example</a></div>
+    ${list.length?`<h2 class="h2 lft">Your scratchers</h2><div class="steps">${list.map(x=>`<a class="pick" href="#g=${esc(x.id)}.${esc(x.key)}"><span class="stub pine">★</span><span class="pbody"><span class="nm">From ${esc(x.from)}</span><span class="meta">${esc(x.names.join(', '))}</span></span><span class="chev">Open</span></a>`).join('')}</div>`:''}
+    <h2 class="h2 lft">How it works</h2>
+    <div class="steps"><div class="step"><div><b>Add your people</b><span>Grandma, Uncle Joe, your best friend. Pick a theme for each one.</span></div></div>
+      <div class="step"><div><b>Fill their tickets</b><span>Gifts, coupons, "it's on the way" and one big grand prize. Add photos if you want.</span></div></div>
+      <div class="step"><div><b>Text them their link</b><span>They scratch with a finger, see what they won, and can send you a thank-you.</span></div></div></div>
+    <h2 class="h2 lft">Themes</h2>
+    <div class="themes">${THEME_IDS.map(id=>swatch(id,false,`data-demo="${id}"`)).join('')}</div>
+    <p class="foot">Works on any phone. No app, no account. More themes coming.</p>
+  </section></div>`;
+}
+
+/* ---------- builder ---------- */
+function personCollapsed(p,i){
+  const n=p.tickets.filter(t=>t.title.trim()).length;
+  return `<button class="pick" data-openp="${i}"><span class="stub ${p.theme}">${esc((p.name.trim()[0]||'?').toUpperCase())}</span><span class="pbody"><span class="nm">${esc(p.name||'New person')}</span><span class="meta">${n} ticket${n===1?'':'s'} · ${esc(THEMES[p.theme].name)}</span></span><span class="chev">Edit</span></button>`;
+}
+function ticketEd(t,j,len){
+  const src=photoSrc(t.photo);
+  return `<li class="tk${t.type==='grand'?' gold':''}" data-ti="${j}">
+    <div class="tk-top"><span class="tk-n">${j+1}</span><input class="in" data-t="title" maxlength="90" placeholder="${j?'Another one: Movie night on me':'What they win: AirPods, Dinner on me…'}" value="${esc(t.title)}" aria-label="Ticket ${j+1}"></div>
+    <textarea class="in sm" data-t="note" maxlength="400" rows="2" placeholder="Details (optional)" aria-label="Ticket ${j+1} details">${esc(t.note)}</textarea>
+    <div class="types" role="radiogroup" aria-label="Ticket type">${Object.entries(TYPES).map(([k,v])=>`<button class="ty${t.type===k?' on':''}" data-type="${k}" role="radio" aria-checked="${t.type===k}">${k==='grand'?'★ ':''}${esc(v)}</button>`).join('')}</div>
+    <div class="tk-bot">${src?`<span class="thumb"><img src="${esc(src)}" alt="Ticket photo"><button data-rmphoto aria-label="Remove photo">✕</button></span>`:`<label class="mini">${IC.cam}Add photo<input type="file" accept="image/*" data-photo hidden></label>`}
+      <span class="tk-act"><button class="ico" data-up aria-label="Move up" ${j?'':'disabled'}>${IC.up}</button><button class="ico" data-down aria-label="Move down" ${j<len-1?'':'disabled'}>${IC.down}</button><button class="ico red" data-rmticket aria-label="Delete ticket" ${len>1?'':'disabled'}>${IC.trash}</button></span></div>
+  </li>`;
+}
+function personOpen(p,i){
+  return `<section class="panel person" data-pi="${i}">
+    <div class="ph"><span class="stub ${p.theme}">${esc((p.name.trim()[0]||'?').toUpperCase())}</span><span class="pbody"><span class="nm" data-live="name">${esc(p.name||'New person')}</span><span class="meta">${esc(THEMES[p.theme].name)}</span></span>${draft.people.length>1?'<button class="mini grn done-btn" data-closep>Done</button>':''}</div>
+    <div class="pb">
+      <label class="lbl" for="pn${i}">Their name</label><input id="pn${i}" class="in" data-p="name" maxlength="40" placeholder="Grandma, Uncle Joe, Maya…" value="${esc(p.name)}" autocomplete="off">
+      <span class="lbl">Theme</span><div class="themes" role="radiogroup" aria-label="Theme">${THEME_IDS.map(id=>swatch(id,p.theme===id,`data-theme="${id}"`)).join('')}</div>
+      <label class="lbl" for="pt${i}">A note they'll see first <span>(optional)</span></label><textarea id="pt${i}" class="in" data-p="note" maxlength="600" rows="3" placeholder="Merry Christmas! Wish we were together this year…">${esc(p.note)}</textarea>
+      <div class="tl-h"><span class="lbl">Their tickets</span><button class="mini" data-paste>Paste a list</button></div>
+      ${pasteFor===i?`<div class="pastebox"><p>Type or paste their list, one gift per line. Each line becomes a ticket.</p><textarea class="in" id="pastetx" rows="5" placeholder="AirPods&#10;Dinner on me&#10;New golf clubs"></textarea><div class="row3" style="justify-content:flex-start"><button class="mini grn" data-pasteadd>Add these</button><button class="mini" data-pastecancel>Cancel</button></div></div>`:''}
+      <ol class="tks">${p.tickets.map((t,j)=>ticketEd(t,j,p.tickets.length)).join('')}</ol>
+      <button class="add sm" data-addticket>+ Add a ticket</button>
+      <div class="prow"><button class="mini" data-preview>${IC.eye}Preview</button>${draft.people.length>1?`<button class="mini red" data-rmperson>Remove ${esc(p.name||'this person')}</button>`:''}</div>
+    </div>
+  </section>`;
+}
+function renderBuild(){
+  SG.setSkin('pine');
+  app.innerHTML=`<div class="screen">
+    <nav class="top"><a class="ghost" href="${editing?`#g=${editing.id}.${editing.key}`:'#'}">← ${editing?'Back':'Home'}</a><span class="saved" id="saved">${editing?'':'Saved on this phone'}</span></nav>
+    <div class="wrap">
+      <h1 class="h1">${editing?'Edit your tickets':'Make your tickets'}</h1>
+      <section class="panel"><label class="lbl" for="from">Who are they from?</label><input id="from" class="in" data-f="from" maxlength="40" placeholder="Your name: Ernest, Mom & Dad…" value="${esc(draft.from)}" autocomplete="off"></section>
+      <h2 class="h2">Who's getting tickets?</h2>
+      ${draft.people.map((p,i)=>i===openP?personOpen(p,i):personCollapsed(p,i)).join('')}
+      <button class="add" data-addperson>+ Add a person</button>
+    </div>
+    <div class="dock"><p class="err" id="err" role="alert"></p><button class="go wide" data-save>${editing?'Save changes':'Create their links'}</button></div>
+  </div>`;
+}
+function validate(){
+  if(!draft.from.trim())return['Add who the tickets are from.',-1,'#from'];
+  for(const [i,p] of draft.people.entries()){
+    if(!p.name.trim())return[`Person ${i+1} needs a name.`,i,`#pn${i}`];
+    if(!p.tickets.some(t=>t.title.trim()))return[`${p.name.trim()} needs at least one ticket.`,i,'[data-t=title]'];
+  }
+  return null;
+}
+function payload(){return{from:draft.from.trim(),people:draft.people.map(p=>({rid:p.rid,name:p.name.trim(),theme:p.theme,note:p.note.trim(),tickets:p.tickets.filter(t=>t.title.trim()).map(t=>({id:t.id,title:t.title.trim(),note:t.note.trim(),type:t.type,photo:typeof t.photo==='string'?t.photo:null}))}))}}
+async function save(){
+  if(busy)return;
+  const bad=validate(),err=$('#err');
+  if(bad){err.textContent=bad[0];if(bad[1]>=0&&bad[1]!==openP){openP=bad[1];renderBuild();$('#err').textContent=bad[0]}const f=document.querySelector(bad[1]>=0?`[data-pi="${bad[1]}"] ${bad[2]}`:bad[2])||document.querySelector(bad[2]);if(f){f.focus();f.scrollIntoView({block:'center',behavior:'smooth'})}return}
+  busy=true;err.textContent='';const btn=$('[data-save]');btn.disabled=true;btn.textContent=editing?'Saving…':'Creating…';
+  try{
+    let id,key;
+    if(editing){({id,key}=editing)}
+    else{
+      const r=await api('POST','/api/gifts',payload());
+      id=r.id;key=r.key;r.people.forEach((p,i)=>draft.people[i].rid=p.rid);
+      editing={id,key};remember(id,key,{from:draft.from,people:draft.people});LS.del('sg-draft');
+    }
+    const pending=draft.people.flatMap(p=>p.tickets.filter(t=>t.title.trim()&&t.photo&&t.photo.local));
+    let k=0;
+    for(const t of pending){btn.textContent=`Uploading photos ${++k} of ${pending.length}…`;const r=await api('POST',`/api/gifts/${id}/photos`,{data:t.photo.local},key);t.photo=r.photo}
+    btn.textContent='Saving…';
+    const r=await api('PUT',`/api/gifts/${id}`,payload(),key);
+    r.people.forEach((p,i)=>draft.people[i].rid=p.rid);
+    justMade=!dash||dash.id!==id;dash=null;draft=null;busy=false;
+    location.hash=`g=${id}.${key}`;
+  }catch(e){
+    busy=false;btn.disabled=false;btn.textContent=editing?'Save changes':'Create their links';
+    $('#err').textContent=e.message;
+  }
+}
+function preview(i){
+  const p=draft.people[i];
+  const D={from:draft.from.trim()||'You',name:p.name.trim()||'Them',theme:p.theme,note:p.note.trim(),tickets:p.tickets.filter(t=>t.title.trim()).map(t=>({id:t.id,title:t.title.trim(),note:t.note.trim(),type:t.type,photo:photoSrc(t.photo)||null}))};
+  if(!D.tickets.length){$('#err').textContent='Add a ticket first, then preview.';return}
+  if(!LS.set('sg-preview',D)){D.tickets.forEach(t=>{if(t.photo&&t.photo.startsWith('data:'))t.photo=null});LS.set('sg-preview',D)}
+  window.open('/s/preview','_blank');
+}
+
+/* ---------- dashboard ---------- */
+function stat(p,pr){
+  const n=p.tickets.length,k=p.tickets.filter(t=>pr&&pr.scratched&&pr.scratched[t.id]).length;
+  if(k>=n)return[`All ${n} scratched ✓`,100];
+  if(k)return[`${k} of ${n} scratched`,k/n*100];
+  if(pr&&pr.opened)return['Opened · nothing scratched yet',0];
+  return[`Not opened yet · ${n} ticket${n===1?'':'s'}`,0];
+}
+function renderDash(){
+  SG.setSkin('pine');
+  const g=dash.gift;
+  app.innerHTML=`<div class="screen">
+    <nav class="top"><a class="ghost" href="#">← Home</a><button class="ghost" data-refresh>Refresh</button></nav>
+    <div class="wrap">
+      ${justMade?`<p class="eyebrow">Your tickets are ready</p><h1 class="h1">Now send each person their link</h1>`:`<p class="eyebrow">From ${esc(g.from)}</p><h1 class="h1">Your scratchers</h1>`}
+      <p class="sub">Each person has their own private link. Tap <b>Send</b> to text it, or Preview to see exactly what they'll see.</p>
+      ${g.people.map(p=>{const pr=dash.progress[p.rid],[s,pct]=stat(p,pr),notes=(pr&&pr.thanks)||[];
+        return `<div class="dp"><div class="pick"><span class="stub ${p.theme}">${esc((p.name[0]||'?').toUpperCase())}</span><span class="pbody"><span class="nm">${esc(p.name)}</span><span class="meta">${esc(s)}</span><span class="bar"><i style="width:${pct}%"></i></span></span></div>
+          <div class="dacts"><button class="go" data-send="${esc(p.rid)}">Send link</button><button class="ghost" data-copy="${esc(p.rid)}">${IC.link}Copy</button><a class="ghost" href="/s/${esc(p.rid)}?preview=1" target="_blank">${IC.eye}Preview</a></div>
+          ${notes.map(n=>`<p class="ty-note"><b>A note from ${esc(p.name)}</b>${esc(n.text)}</p>`).join('')}</div>`}).join('')}
+      <section class="panel keep"><b>This page is private</b><p>Come back here to check who has scratched and to edit tickets. Anyone with this page's link can edit, so don't send it to the people getting tickets. It's saved on this phone.</p><div class="row3" style="justify-content:flex-start"><button class="mini" data-copyself>${IC.link}Copy my private link</button></div></section>
+      <div class="row3"><a class="go" href="#e=${esc(dash.id)}.${esc(dash.key)}">Edit tickets</a><button class="ghost" data-fresh>Make another set</button></div>
+      <button class="danger" data-delete>Delete these tickets</button>
+    </div></div>`;
+  if(justMade){SG.burst(200);justMade=false}
+}
+async function loadDash(id,key,quiet){
+  if(!quiet){SG.setSkin('pine');app.innerHTML='<div class="center"><div><h1>Loading…</h1></div></div>'}
+  try{const r=await api('GET',`/api/gifts/${id}`,null,key);dash={id,key,gift:r.gift,progress:r.progress};remember(id,key,r.gift);return true}
+  catch(e){if(!quiet)app.innerHTML=`<div class="center"><div><h1>Couldn't open these tickets</h1><p class="sub">${esc(e.message)}</p><p><a class="go" href="#">Home</a></p></div></div>`;if(/exist/.test(e.message))forget(id);return false}
+}
+async function send(rid){
+  const p=dash.gift.people.find(x=>x.rid===rid),url=cardURL(rid);
+  const text=`${dash.gift.from} made you scratch-off tickets! 🎁 Tap to scratch them off:`;
+  if(navigator.share){try{await navigator.share({title:`Scratch-off tickets for ${p.name}`,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(await copy(`${text} ${url}`))toast(`Copied. Paste it in a text to ${p.name}.`);else prompt('Copy this link:',url);
+}
+
+/* ---------- routing ---------- */
+async function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h==='new'){
+    if(!draft||editing){editing=null;draft=LS.get('sg-draft',null)||{from:LS.get('sg-from',''),people:[newPerson(0)]};openP=0;pasteFor=-1}
+    view='build';renderBuild();scrollTo(0,0);return;
+  }
+  const m=/^([ge])=([A-Za-z0-9]+)\.([A-Za-z0-9]+)$/.exec(h);
+  if(m){
+    const [,kind,id,key]=m;
+    if(kind==='g'){view='dash';if(!(await loadDash(id,key)))return;renderDash();scrollTo(0,0);return}
+    if(!dash||dash.id!==id){if(!(await loadDash(id,key)))return}
+    const g=dash.gift;
+    editing={id,key};openP=0;pasteFor=-1;
+    draft={from:g.from,people:g.people.map(p=>({rid:p.rid,name:p.name,theme:p.theme,note:p.note||'',tickets:p.tickets.map(t=>({...t,note:t.note||''}))}))};
+    view='build';renderBuild();scrollTo(0,0);return;
+  }
+  view='home';draft=null;editing=null;renderHome();scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&view==='dash'&&dash){if(await loadDash(dash.id,dash.key,true))renderDash()}});
+
+/* ---------- input ---------- */
+document.addEventListener('input',e=>{
+  if(view!=='build'||!draft)return;
+  const el=e.target,d=el.dataset;
+  if(d.f==='from'){draft.from=el.value;LS.set('sg-from',el.value)}
+  const pe=el.closest('[data-pi]');if(!pe){saveDraft();return}
+  const p=draft.people[+pe.dataset.pi];
+  if(d.p){p[d.p]=el.value;if(d.p==='name'){const n=pe.querySelector('[data-live=name]');if(n)n.textContent=el.value||'New person';const st=pe.querySelector('.ph .stub');if(st)st.textContent=(el.value.trim()[0]||'?').toUpperCase()}}
+  const te=el.closest('[data-ti]');if(te&&d.t)p.tickets[+te.dataset.ti][d.t]=el.value;
+  saveDraft();
+});
+document.addEventListener('change',async e=>{
+  const el=e.target;if(!el.matches('[data-photo]')||!el.files[0])return;
+  const pe=el.closest('[data-pi]'),te=el.closest('[data-ti]');if(!pe||!te)return;
+  const t=draft.people[+pe.dataset.pi].tickets[+te.dataset.ti];
+  const lab=el.closest('label');if(lab)lab.firstChild.textContent='';if(lab)lab.lastChild.before('Loading…');
+  try{t.photo={local:await shrink(el.files[0])};saveDraft()}catch(err){toast("That photo didn't work. Try another one.")}
+  renderBuild();
+});
+
+/* ---------- taps ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if('demo' in d){location.href=`/s/demo?theme=${d.demo}`;return}
+  if('fresh' in d){LS.del('sg-draft');draft=null;editing=null;dash=null;if(location.hash==='#new')route();else location.hash='new';return}
+  if(view==='dash'&&dash){
+    if('send' in d)return send(d.send);
+    if('copy' in d){const ok=await copy(cardURL(d.copy));toast(ok?'Link copied':'Long-press the Preview button to copy');return}
+    if('copyself' in d){const ok=await copy(`${location.origin}/#g=${dash.id}.${dash.key}`);toast(ok?'Private link copied. Keep it somewhere safe.':"Couldn't copy");return}
+    if('refresh' in d){b.textContent='Refreshing…';if(await loadDash(dash.id,dash.key,true))renderDash();return}
+    if('delete' in d){if(!arm(b,'Tap again to delete for good'))return;b.textContent='Deleting…';try{await api('DELETE',`/api/gifts/${dash.id}`,null,dash.key);forget(dash.id);dash=null;toast('Deleted');location.hash=''}catch(err){toast(err.message)}return}
+    return;
+  }
+  if(view!=='build'||!draft)return;
+  const pe=b.closest('[data-pi]'),i=pe?+pe.dataset.pi:-1,p=i>=0?draft.people[i]:null;
+  const te=b.closest('[data-ti]'),j=te?+te.dataset.ti:-1;
+  if('save' in d)return save();
+  if('openp' in d){openP=+d.openp;pasteFor=-1;renderBuild();const el=document.querySelector(`[data-pi="${openP}"]`);if(el)el.scrollIntoView({block:'start',behavior:'smooth'});return}
+  if('closep' in d){openP=-1;renderBuild();return}
+  if('addperson' in d){draft.people.push(newPerson(draft.people.length));openP=draft.people.length-1;pasteFor=-1;saveDraft();renderBuild();const el=document.querySelector(`[data-pi="${openP}"]`);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});setTimeout(()=>el.querySelector('[data-p=name]').focus({preventScroll:true}),350)}return}
+  if(!p)return;
+  if('theme' in d){p.theme=d.theme;saveDraft();const y=b.closest('.themes').scrollLeft;renderBuild();const th=document.querySelector(`[data-pi="${i}"] .themes`);if(th)th.scrollLeft=y;return}
+  if('type' in d&&j>=0){p.tickets[j].type=d.type;saveDraft();renderBuild();return}
+  if('addticket' in d){p.tickets.push(newTicket());saveDraft();renderBuild();const ins=document.querySelectorAll(`[data-pi="${i}"] [data-t=title]`);const last=ins[ins.length-1];if(last){last.scrollIntoView({block:'center'});last.focus({preventScroll:true})}return}
+  if('rmticket' in d&&j>=0){p.tickets.splice(j,1);saveDraft();renderBuild();return}
+  if('up' in d&&j>0){[p.tickets[j-1],p.tickets[j]]=[p.tickets[j],p.tickets[j-1]];saveDraft();renderBuild();return}
+  if('down' in d&&j<p.tickets.length-1){[p.tickets[j+1],p.tickets[j]]=[p.tickets[j],p.tickets[j+1]];saveDraft();renderBuild();return}
+  if('rmphoto' in d&&j>=0){p.tickets[j].photo=null;saveDraft();renderBuild();return}
+  if('paste' in d){pasteFor=pasteFor===i?-1:i;renderBuild();const tx=$('#pastetx');if(tx)tx.focus();return}
+  if('pastecancel' in d){pasteFor=-1;renderBuild();return}
+  if('pasteadd' in d){
+    const lines=($('#pastetx').value||'').split(/\r?\n/).map(s=>s.replace(/^\s*(?:[-*•·]|\d+[.)])\s*/,'').trim()).filter(Boolean).slice(0,40);
+    if(!lines.length){pasteFor=-1;renderBuild();return}
+    p.tickets=p.tickets.filter(t=>t.title.trim()||t.note.trim()||t.photo);
+    for(const s of lines)p.tickets.push({...newTicket(),title:s.slice(0,90)});
+    pasteFor=-1;saveDraft();renderBuild();toast(`Added ${lines.length} ticket${lines.length===1?'':'s'}`);return;
+  }
+  if('preview' in d)return preview(i);
+  if('rmperson' in d){if(!arm(b,`Tap again to remove ${p.name||'them'}`))return;draft.people.splice(i,1);openP=Math.min(openP,draft.people.length-1);saveDraft();renderBuild();return}
+});
+
+SG.initFx();
+route();
+})();
+</script>
+</body>
+</html>
