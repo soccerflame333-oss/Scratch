@@ -124,6 +124,12 @@ label.mini{cursor:pointer}
 .err{margin:0;width:min(100%,560px);background:#ffe0e0;color:#8a1020;border-radius:12px;padding:9px 14px;font-weight:800;font-size:15px;text-align:center}
 .err:empty{display:none}
 .saved{font-size:13px;color:#9fc2b0;font-weight:700}
+.help{margin:2px 0 0;font-size:13px;color:var(--mute);line-height:1.4}
+.sendto{margin:0;font-size:13px;font-weight:700;color:#cfe2d7;text-align:center;max-width:min(100%,560px);overflow-wrap:anywhere}
+.sendto:empty{display:none}
+.mailed{background:#dcf3e5;color:#11543a}
+.mailed.no{background:#ffe0e0;color:#8a1020}
+.mailed p{margin:0;font-size:15px;color:inherit}
 /* dashboard */
 .dp{display:grid;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:8px}
 .dp .pick{grid-template-columns:72px minmax(0,1fr)}
@@ -159,7 +165,9 @@ const IC={up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
   link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'};
 const SAMPLE={santa:'Ho ho ho',reindeer:'Jingle',cheetah:'Yesss!',vintage:'Bravo',pine:'Merry!'};
 
-let view='home',draft=null,editing=null,openP=0,pasteFor=-1,dash=null,justMade=false,busy=false;
+let view='home',draft=null,editing=null,openP=0,pasteFor=-1,dash=null,justMade=false,mailedTo=null,busy=false;
+const EMAIL_RE=/^[^\s@<>()[\],;:"]+@[^\s@<>()[\],;:"]+\.[A-Za-z]{2,}$/;
+const okEmail=v=>EMAIL_RE.test((v||'').trim());
 
 /* ---------- helpers ---------- */
 const newTicket=()=>({id:uid(),title:'',note:'',type:'gift',photo:null});
@@ -206,7 +214,7 @@ function renderHome(){
     <h2 class="h2 lft">How it works</h2>
     <div class="steps"><div class="step"><div><b>Add your people</b><span>Grandma, Uncle Joe, your best friend. Pick a theme for each one.</span></div></div>
       <div class="step"><div><b>Fill their tickets</b><span>Gifts, coupons, "it's on the way" and one big grand prize. Add photos if you want.</span></div></div>
-      <div class="step"><div><b>Text them their link</b><span>They scratch with a finger, see what they won, and can send you a thank-you.</span></div></div></div>
+      <div class="step"><div><b>Text them their link</b><span>We email you everyone's links. They scratch with a finger, and their thank-you notes land in your inbox.</span></div></div></div>
     <h2 class="h2 lft">Themes</h2>
     <div class="themes">${THEME_IDS.map(id=>swatch(id,false,`data-demo="${id}"`)).join('')}</div>
     <p class="foot">Works on any phone. No app, no account. More themes coming.</p>
@@ -249,23 +257,28 @@ function renderBuild(){
     <nav class="top"><a class="ghost" href="${editing?`#g=${editing.id}.${editing.key}`:'#'}">← ${editing?'Back':'Home'}</a><span class="saved" id="saved">${editing?'':'Saved on this phone'}</span></nav>
     <div class="wrap">
       <h1 class="h1">${editing?'Edit your tickets':'Make your tickets'}</h1>
-      <section class="panel"><label class="lbl" for="from">Who are they from?</label><input id="from" class="in" data-f="from" maxlength="40" placeholder="Your name: Ernest, Mom & Dad…" value="${esc(draft.from)}" autocomplete="off"></section>
+      <section class="panel"><label class="lbl" for="from">Who are they from?</label><input id="from" class="in" data-f="from" maxlength="40" placeholder="Your name, like Hunter or Mom & Dad" value="${esc(draft.from)}" autocomplete="off">
+        <label class="lbl" for="em">Your email</label><input id="em" class="in" type="email" data-f="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="you@example.com" value="${esc(draft.email||'')}">
+        <p class="help">We'll email you everyone's links and your private page. Thank-you notes come here too. The people getting tickets never see it.</p></section>
       <h2 class="h2">Who's getting tickets?</h2>
       ${draft.people.map((p,i)=>i===openP?personOpen(p,i):personCollapsed(p,i)).join('')}
       <button class="add" data-addperson>+ Add a person</button>
     </div>
-    <div class="dock"><p class="err" id="err" role="alert"></p><button class="go wide" data-save>${editing?'Save changes':'Create their links'}</button></div>
+    <div class="dock"><p class="err" id="err" role="alert"></p><p class="sendto" id="sendto">${sendto()}</p><button class="go wide" data-save>${editing?'Save changes':'Create & email me the links'}</button></div>
   </div>`;
 }
+function sendto(){return okEmail(draft.email)?`Links go to ${esc(draft.email.trim())}`:''}
 function validate(){
   if(!draft.from.trim())return['Add who the tickets are from.',-1,'#from'];
+  if(!(draft.email||'').trim())return['Add your email so we can send you the links.',-1,'#em'];
+  if(!okEmail(draft.email))return["That email doesn't look right.",-1,'#em'];
   for(const [i,p] of draft.people.entries()){
     if(!p.name.trim())return[`Person ${i+1} needs a name.`,i,`#pn${i}`];
     if(!p.tickets.some(t=>t.title.trim()))return[`${p.name.trim()} needs at least one ticket.`,i,'[data-t=title]'];
   }
   return null;
 }
-function payload(){return{from:draft.from.trim(),people:draft.people.map(p=>({rid:p.rid,name:p.name.trim(),theme:p.theme,note:p.note.trim(),tickets:p.tickets.filter(t=>t.title.trim()).map(t=>({id:t.id,title:t.title.trim(),note:t.note.trim(),type:t.type,photo:typeof t.photo==='string'?t.photo:null}))}))}}
+function payload(){return{from:draft.from.trim(),email:(draft.email||'').trim(),people:draft.people.map(p=>({rid:p.rid,name:p.name.trim(),theme:p.theme,note:p.note.trim(),tickets:p.tickets.filter(t=>t.title.trim()).map(t=>({id:t.id,title:t.title.trim(),note:t.note.trim(),type:t.type,photo:typeof t.photo==='string'?t.photo:null}))}))}}
 async function save(){
   if(busy)return;
   const bad=validate(),err=$('#err');
@@ -276,7 +289,7 @@ async function save(){
     if(editing){({id,key}=editing)}
     else{
       const r=await api('POST','/api/gifts',payload());
-      id=r.id;key=r.key;r.people.forEach((p,i)=>draft.people[i].rid=p.rid);
+      id=r.id;key=r.key;r.people.forEach((p,i)=>draft.people[i].rid=p.rid);mailedTo={email:r.email,ok:!!r.emailed};
       editing={id,key};remember(id,key,{from:draft.from,people:draft.people});LS.del('sg-draft');
     }
     const pending=draft.people.flatMap(p=>p.tickets.filter(t=>t.title.trim()&&t.photo&&t.photo.local));
@@ -285,10 +298,11 @@ async function save(){
     btn.textContent='Saving…';
     const r=await api('PUT',`/api/gifts/${id}`,payload(),key);
     r.people.forEach((p,i)=>draft.people[i].rid=p.rid);
+    if(r.emailed)mailedTo={email:r.email,ok:true};
     justMade=!dash||dash.id!==id;dash=null;draft=null;busy=false;
     location.hash=`g=${id}.${key}`;
   }catch(e){
-    busy=false;btn.disabled=false;btn.textContent=editing?'Save changes':'Create their links';
+    busy=false;btn.disabled=false;btn.textContent=editing?'Save changes':'Create & email me the links';
     $('#err').textContent=e.message;
   }
 }
@@ -315,16 +329,18 @@ function renderDash(){
     <nav class="top"><a class="ghost" href="#">← Home</a><button class="ghost" data-refresh>Refresh</button></nav>
     <div class="wrap">
       ${justMade?`<p class="eyebrow">Your tickets are ready</p><h1 class="h1">Now send each person their link</h1>`:`<p class="eyebrow">From ${esc(g.from)}</p><h1 class="h1">Your scratchers</h1>`}
+      ${mailedTo?`<section class="panel mailed${mailedTo.ok?'':' no'}"><p>${mailedTo.ok?`<b>Check your email.</b> We sent everyone's links and your private page to ${esc(mailedTo.email)}. If it's not there in a few minutes, look in Spam.`:`<b>We couldn't send the email just now.</b> Tap "Copy my private link" below so you don't lose this page, and try "Email me my links" again later.`}</p></section>`:''}
       <p class="sub">Each person has their own private link. Tap <b>Send</b> to text it, or Preview to see exactly what they'll see.</p>
       ${g.people.map(p=>{const pr=dash.progress[p.rid],[s,pct]=stat(p,pr),notes=(pr&&pr.thanks)||[];
         return `<div class="dp"><div class="pick"><span class="stub ${p.theme}">${esc((p.name[0]||'?').toUpperCase())}</span><span class="pbody"><span class="nm">${esc(p.name)}</span><span class="meta">${esc(s)}</span><span class="bar"><i style="width:${pct}%"></i></span></span></div>
           <div class="dacts"><button class="go" data-send="${esc(p.rid)}">Send link</button><button class="ghost" data-copy="${esc(p.rid)}">${IC.link}Copy</button><a class="ghost" href="/s/${esc(p.rid)}?preview=1" target="_blank">${IC.eye}Preview</a></div>
           ${notes.map(n=>`<p class="ty-note"><b>A note from ${esc(p.name)}</b>${esc(n.text)}</p>`).join('')}</div>`}).join('')}
-      <section class="panel keep"><b>This page is private</b><p>Come back here to check who has scratched and to edit tickets. Anyone with this page's link can edit, so don't send it to the people getting tickets. It's saved on this phone.</p><div class="row3" style="justify-content:flex-start"><button class="mini" data-copyself>${IC.link}Copy my private link</button></div></section>
+      <section class="panel keep"><b>This page is private</b><p>Come back here to check who has scratched and to edit tickets. Anyone with this page's link can edit, so don't send it to the people getting tickets. ${g.email?`It's in your email (${esc(g.email)}), and thank-you notes go there too.`:"It's saved on this phone."}</p><div class="row3" style="justify-content:flex-start"><button class="mini" data-copyself>${IC.link}Copy my private link</button>${g.email?`<button class="mini" data-resend>Email me my links</button>`:''}</div></section>
       <div class="row3"><a class="go" href="#e=${esc(dash.id)}.${esc(dash.key)}">Edit tickets</a><button class="ghost" data-fresh>Make another set</button></div>
       <button class="danger" data-delete>Delete these tickets</button>
     </div></div>`;
   if(justMade){SG.burst(200);justMade=false}
+  mailedTo=null;
 }
 async function loadDash(id,key,quiet){
   if(!quiet){SG.setSkin('pine');app.innerHTML='<div class="center"><div><h1>Loading…</h1></div></div>'}
@@ -342,7 +358,7 @@ async function send(rid){
 async function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h==='new'){
-    if(!draft||editing){editing=null;draft=LS.get('sg-draft',null)||{from:LS.get('sg-from',''),people:[newPerson(0)]};openP=0;pasteFor=-1}
+    if(!draft||editing){editing=null;draft=LS.get('sg-draft',null)||{from:LS.get('sg-from',''),email:LS.get('sg-email',''),people:[newPerson(0)]};openP=0;pasteFor=-1}
     view='build';renderBuild();scrollTo(0,0);return;
   }
   const m=/^([ge])=([A-Za-z0-9]+)\.([A-Za-z0-9]+)$/.exec(h);
@@ -352,7 +368,7 @@ async function route(){
     if(!dash||dash.id!==id){if(!(await loadDash(id,key)))return}
     const g=dash.gift;
     editing={id,key};openP=0;pasteFor=-1;
-    draft={from:g.from,people:g.people.map(p=>({rid:p.rid,name:p.name,theme:p.theme,note:p.note||'',tickets:p.tickets.map(t=>({...t,note:t.note||''}))}))};
+    draft={from:g.from,email:g.email||'',people:g.people.map(p=>({rid:p.rid,name:p.name,theme:p.theme,note:p.note||'',tickets:p.tickets.map(t=>({...t,note:t.note||''}))}))};
     view='build';renderBuild();scrollTo(0,0);return;
   }
   view='home';draft=null;editing=null;renderHome();scrollTo(0,0);
@@ -365,6 +381,7 @@ document.addEventListener('input',e=>{
   if(view!=='build'||!draft)return;
   const el=e.target,d=el.dataset;
   if(d.f==='from'){draft.from=el.value;LS.set('sg-from',el.value)}
+  if(d.f==='email'){draft.email=el.value;LS.set('sg-email',el.value.trim());const st=$('#sendto');if(st)st.innerHTML=sendto()}
   const pe=el.closest('[data-pi]');if(!pe){saveDraft();return}
   const p=draft.people[+pe.dataset.pi];
   if(d.p){p[d.p]=el.value;if(d.p==='name'){const n=pe.querySelector('[data-live=name]');if(n)n.textContent=el.value||'New person';const st=pe.querySelector('.ph .stub');if(st)st.textContent=(el.value.trim()[0]||'?').toUpperCase()}}
@@ -389,6 +406,7 @@ document.addEventListener('click',async e=>{
     if('send' in d)return send(d.send);
     if('copy' in d){const ok=await copy(cardURL(d.copy));toast(ok?'Link copied':'Long-press the Preview button to copy');return}
     if('copyself' in d){const ok=await copy(`${location.origin}/#g=${dash.id}.${dash.key}`);toast(ok?'Private link copied. Keep it somewhere safe.':"Couldn't copy");return}
+    if('resend' in d){b.disabled=true;b.textContent='Sending…';try{const r=await api('POST',`/api/gifts/${dash.id}/email`,{},dash.key);toast(`Sent to ${r.email}`)}catch(err){toast(err.message)}b.disabled=false;b.textContent='Email me my links';return}
     if('refresh' in d){b.textContent='Refreshing…';if(await loadDash(dash.id,dash.key,true))renderDash();return}
     if('delete' in d){if(!arm(b,'Tap again to delete for good'))return;b.textContent='Deleting…';try{await api('DELETE',`/api/gifts/${dash.id}`,null,dash.key);forget(dash.id);dash=null;toast('Deleted');location.hash=''}catch(err){toast(err.message)}return}
     return;

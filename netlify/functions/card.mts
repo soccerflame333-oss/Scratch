@@ -1,5 +1,6 @@
 import type { Config, Context } from "@netlify/functions";
-import { links, progress, getGift, getProgress, json, fail, str, readJSON, handle, HttpError, ID_RE } from "../lib/common.mts";
+import { links, progress, getGift, getProgress, json, fail, str, readJSON, handle, HttpError, ID_RE, sendEmail } from "../lib/common.mts";
+import { thanksEmail } from "../lib/emails.mts";
 
 /* A person's scratch card (their private link /s/:rid)
    GET  /api/card/:rid            the tickets + what's been scratched (?preview=1 doesn't count as opened)
@@ -35,6 +36,7 @@ export default handle(async (req: Request, context: Context) => {
       tickets: person.tickets.map((t) => ({ id: t.id, title: t.title, note: t.note, type: t.type, photo: t.photo ? `/api/photo/${t.photo}` : null })),
       scratched: p.scratched,
       thanks: p.thanks.length,
+      emailsNotes: !!g.email,
     });
   }
 
@@ -60,6 +62,14 @@ export default handle(async (req: Request, context: Context) => {
     if (p.thanks.length >= 20) return fail(429, "too_many", "That's a lot of notes! They've got plenty.");
     p.thanks.push({ text, at: Date.now() });
     await progress().setJSON(rid, p);
+    if (g.email) {
+      // the note goes straight to the maker's inbox; the relative never sees the address
+      const done = person.tickets.filter((t) => p.scratched[t.id]).length;
+      const m = thanksEmail(g, person, text, done, new URL(req.url).origin);
+      const sending = sendEmail(g.email, m.subject, m.html, "thanks");
+      if (context.waitUntil) context.waitUntil(sending);
+      else await sending;
+    }
     return json({ ok: true });
   }
 

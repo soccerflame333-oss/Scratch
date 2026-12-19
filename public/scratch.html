@@ -115,7 +115,7 @@ function renderWallet(){
 function renderEnd(){
   SG.stopLoop();
   const n=D.tickets.length;
-  const form=MODE==='live'?(sentThanks?`<p class="sent">Your note is on its way to ${esc(D.from)} ❤</p>`:`<form class="thanks" data-thanks><label for="tx">Send ${esc(D.from)} a note</label><textarea id="tx" maxlength="600" placeholder="Thank you! I love it…"></textarea><button class="go" type="submit">Send</button></form>`)
+  const form=MODE==='live'?(sentThanks?`<p class="sent">Your note is on its way to ${esc(D.from)} ❤</p>`:`<form class="thanks" data-thanks><label for="tx">Send ${esc(D.from)} a note${D.emailsNotes?`<small style="display:block;font-weight:600;font-size:14px;color:var(--soft)">It goes straight to their email.</small>`:''}</label><textarea id="tx" maxlength="600" placeholder="Thank you! I love it…"></textarea><button class="go" type="submit">Send</button></form>`)
     :`<p class="i-sub">${MODE==='demo'?'In the real thing, they can send you a thank-you note here.':'Here they can send you a thank-you note.'}</p>`;
   app.innerHTML=`<div class="screen v-end">${fur()}<div class="side"><nav class="top"><button class="ghost" data-wallet>Prizes · ${done()}</button>${sndBtn()}</nav>${heroHTML()}</div>
     <div class="stage"><div class="end"><h3>That's all ${n} ticket${n===1?'':'s'}!</h3><p>Merry Christmas, ${esc(D.name)}. Love, ${esc(D.from)}.</p>${form}</div>${banner()}</div></div>`;
